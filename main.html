@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Juego de Personajes</title>
+    <style>
+      body {
+        font-family: "Arial", sans-serif;
+        background: #1a1a1a;
+        color: #f0f0f0;
+        margin: 0;
+        padding: 0;
+      }
+      header {
+        text-align: center;
+        padding: 2rem;
+        background: #282828;
+      }
+      header h1 {
+        margin: 0;
+        font-size: 2rem;
+        color: #ffcc00;
+      }
+      header nav{
+        margin-top: 2rem;
+      }
+      main {
+        padding: 2rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        max-width: 1300px;
+        margin: auto;
+      }
+      #audio-container {
+        margin: 2rem auto;
+        width: fit-content;
+      }
+      .characters {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 1rem;
+        margin-bottom: 2rem;
+      }
+      .character {
+        background: #333;
+        border-radius: 10px;
+        padding: 1rem;
+        width: 150px;
+        text-align: center;
+        transition: transform 0.2s;
+      }
+      .character:hover {
+        transform: scale(1.1);
+      }
+      .character img {
+        width: 100%;
+        height: 225px;
+        object-fit: contain;
+        border-radius: 5px;
+      }
+      .rules {
+        max-width: 600px;
+        text-align: left;
+        background: #222;
+        padding: 1rem;
+        border-radius: 10px;
+      }
+      .tab-button {
+        padding: 0.5rem 1rem;
+        cursor: pointer;
+        background: #333;
+        color: #fff;
+        border: none;
+        margin-right: 0.5rem;
+      }
+      .tab-button.active {
+        background: #ffcc00;
+        color: #000;
+      }
+      .tab-content {
+        display: none;
+        margin-top: 1rem;
+      }
+      .tab-content.active {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Brainrots Pove Edition</h1>
+      <nav>
+        <button class="tab-button active" data-tab="game">Juego</button>
+        <button class="tab-button" data-tab="rules">Reglas</button>
+      </nav>
+    </header>
+
+    <main>
+      <section id="game" class="tab-content active">
+        <div id="audio-container">
+          <audio id="gameAudio" autoplay controls>
+            <source src="brainrots.mpeg" type="audio/mpeg" />
+            Tu navegador no soporta audio.
+          </audio>
+        </div>
+        <!-- Personajes -->
+        <div class="characters" id="charactersContainer">
+          <!-- JS añadirá los personajes aquí -->
+        </div>
+      </section>
+
+      <section id="rules" class="tab-content">
+        <!-- Aquí van las reglas -->
+        <!-- Reglas -->
+        <div class="rules">
+          <h2>Reglas del juego</h2>
+          <ul>
+            <li><strong>Regla especial de +2 y +4.</strong> Cuando te tiran un +2 o +4, puedes librarte de robar:</li>
+              <ul>
+                <li>Con otro +2 o +4 → se acumula para el siguiente.</li>
+                <li>
+                  Si es un +4, el jugador elige color: si tienes carta de ese
+                  color (+2, bloqueador o cambio de sentido), te salvas.
+                </li>
+              </ul>
+            </li>
+            <li>Bloqueador → cancela todas las cartas acumuladas.</li>
+            <li>
+              Cambio de sentido → cambia el orden y devuelve al anterior las
+              cartas acumuladas.
+            </li>
+            <li>
+              Si no tienes nada, puedes lanzar un dado:
+              <ul>
+                <li>1-2: robas el doble.</li>
+                <li>3-4: robas lo que tocaba.</li>
+                <li>5-6: te libras y juegas turno.</li>
+              </ul>
+            </li>
+            <li>Si no te pillan no hay trampas...</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+    <script>
+      // Array de personajes: cambia imagen y nombre según tus archivos
+      const personajes = [
+        { nombre: "Bombardino jamonino", imagen: "bombardino.jpeg" },
+        { nombre: "Nasone Spumazzone", imagen: "vitas.jpeg" },
+        { nombre: "Bizzu Bizzu Orangolino", imagen: "linse.jpeg" },
+        { nombre: "Lemonatore acidone frittone", imagen: "limone.jpeg" },
+        { nombre: "Motino Scontarino", imagen: "motino.jpeg" },
+        { nombre: "Librone Trottolino", imagen: "salmon.jpeg" },
+        { nombre: "Whopper kangarone", imagen: "canguro.jpeg" },
+        { nombre: "Dataphonetto Taccagnini", imagen: "datafone.jpeg" },
+        { nombre: "Biliardini Fumacchione", imagen: "fumachio.jpeg" },
+        { nombre: "Cuscino Tappiocchino", imagen: "tapioca.jpeg" },
+        { nombre: "Armadio Spermazzo", imagen: "armario.jpeg" },
+        { nombre: "Folletto Pugnettone", imagen: "folleto.jpeg" },
+      ];
+
+      const container = document.getElementById("charactersContainer");
+
+      personajes.forEach((p) => {
+        const div = document.createElement("div");
+        div.className = "character";
+
+        const img = document.createElement("img");
+        img.src = p.imagen; // asegúrate de que las imágenes estén en la misma carpeta o URL correcta
+        img.alt = p.nombre;
+
+        const nombre = document.createElement("p");
+        nombre.textContent = p.nombre;
+
+        div.appendChild(img);
+        div.appendChild(nombre);
+        container.appendChild(div);
+      });
+
+      // Intento de autoplay (algunos navegadores bloquean sonido)
+      window.addEventListener("load", () => {
+        const audio = document.getElementById("gameAudio");
+        audio.play().catch(() => {
+          console.log(
+            "El autoplay está bloqueado, toca la pantalla para reproducir."
+          );
+        });
+      });
+    </script>
+    <script>
+      const tabButtons = document.querySelectorAll(".tab-button");
+      const tabContents = document.querySelectorAll(".tab-content");
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          // Activar tab
+          tabButtons.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+
+          // Mostrar contenido
+          const target = btn.getAttribute("data-tab");
+          tabContents.forEach((sec) => {
+            sec.classList.toggle("active", sec.id === target);
+          });
+        });
+      });
+    </script>
+  </body>
+</html>
